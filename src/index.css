@@ -1,0 +1,190 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Montserrat", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --color-canvas: #07090c;
+  --color-canvas-2: #0a0d11;
+  --color-surface: #0f1114;
+  --color-tile: #141a1f;
+  --color-panel: rgba(17, 20, 25, 0.78);
+  --color-accent: #d2551e;
+  --color-accent-light: #e27b47;
+
+  --color-pdp-surface: #f6f6f6;
+  --color-pdp-surface-2: #ecebe7;
+  --color-pdp-paper: #f6f5f0;
+  --color-pdp-ink: #14161a;
+  --color-pdp-body: #3a3936;
+  --color-pdp-dim: #73706f;
+  --color-pdp-match: #fbf0ea;
+}
+
+:root {
+  --hm-gutter: 24px;
+  --hm-h1: 42px;
+  --h-title: 30px;
+  --hm-sec-y: 56px;
+  --hdr-nav-h: 64px;
+  --ease-pov: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --hm-gutter: 40px;
+    --hm-h1: 52px;
+    --h-title: 40px;
+    --hm-sec-y: 72px;
+    --hdr-nav-h: 72px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --hm-gutter: 64px;
+    --hm-h1: 60px;
+    --h-title: 52px;
+    --hm-sec-y: 88px;
+    --hdr-nav-h: 76px;
+  }
+}
+
+@media (min-width: 1728px) {
+  :root {
+    --hm-gutter: 80px;
+    --hm-h1: 72px;
+    --h-title: 62px;
+    --hm-sec-y: 104px;
+    --hdr-nav-h: 78px;
+  }
+}
+
+@layer base {
+  html {
+    background-color: #07090c;
+    color: #ffffff;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  button,
+  a {
+    cursor: pointer;
+  }
+}
+
+/* Signature SEASE architectural styling primitives */
+.pov-frost {
+  background: rgba(11, 13, 16, 0.84);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.pov-scrim-home {
+  background: linear-gradient(
+    180deg,
+    rgba(4, 6, 9, 0.86) 0%,
+    rgba(4, 6, 9, 0.32) 30%,
+    rgba(4, 6, 9, 0.14) 52%,
+    rgba(4, 6, 9, 0.92) 100%
+  );
+}
+
+.pov-scrim-card {
+  background: linear-gradient(
+    180deg,
+    rgba(7, 9, 12, 0.15) 0%,
+    rgba(7, 9, 12, 0.35) 55%,
+    rgba(7, 9, 12, 0.94) 100%
+  );
+}
+
+.pov-chamfer {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 18px) 0,
+    100% 18px,
+    100% 100%,
+    18px 100%,
+    0 calc(100% - 18px)
+  );
+}
+
+.pov-chamfer-sm {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 10px) 0,
+    100% 10px,
+    100% 100%,
+    10px 100%,
+    0 calc(100% - 10px)
+  );
+}
+
+@keyframes heroKB {
+  0% {
+    transform: scale(1.07);
+  }
+  50% {
+    transform: scale(1.01);
+  }
+  100% {
+    transform: scale(1.07);
+  }
+}
+
+.hero-kb {
+  animation: heroKB 28s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes subtleLinePulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scaleY(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+.scroll-cue-line {
+  animation: subtleLinePulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  transform-origin: top;
+}
+
+/* Custom thin dark scrollbar for horizontal product rail */
+.sease-rail::-webkit-scrollbar {
+  height: 3px;
+}
+
+.sease-rail::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.sease-rail::-webkit-scrollbar-thumb {
+  background: rgba(210, 85, 30, 0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-kb,
+  .scroll-cue-line {
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

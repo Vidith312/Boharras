@@ -1,0 +1,6 @@
+{
+  "name": "Boharras Inc. — Hygynkart Surgical Disposables",
+  "description": "Established over 50 years ago on Mint Street, Sowcarpet, Chennai. Precision surgical disposables and operating room essentials for doctors and hospitals across Tamil Nadu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
