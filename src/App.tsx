@@ -1,6 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
+import { CollectionTilesSection } from './components/CollectionTilesSection';
+import { HomeFeaturedSection } from './components/HomeFeaturedSection';
+import { HomeWholesaleCta } from './components/HomeWholesaleCta';
 import { SurgicalLineSection } from './components/SurgicalLineSection';
 import {
   ConfiguredKitPayload,
@@ -12,11 +15,17 @@ import { InquirySection } from './components/InquirySection';
 import { Footer } from './components/Footer';
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { QuoteCartItem, QuoteDrawer } from './components/QuoteDrawer';
-import { SurgicalProduct } from './data/products';
+import { ProductCategory, SurgicalProduct } from './data/products';
+import { PageRoute, parseHashRoute, ROUTE_PATHS } from './types/navigation';
 
 const STORAGE_KEY = 'boharras_hygynkart_quote_cart_v1';
 
 export default function App() {
+  const [currentPage, setCurrentPage] = useState<PageRoute>(() =>
+    parseHashRoute(window.location.hash)
+  );
+  const [otKitTab, setOtKitTab] = useState<'builder' | 'compare'>('builder');
+  const [activeCategory, setActiveCategory] = useState<ProductCategory>('All');
   const [selectedProduct, setSelectedProduct] = useState<SurgicalProduct | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [attachedQuoteSummary, setAttachedQuoteSummary] = useState('');
@@ -27,7 +36,7 @@ export default function App() {
       const saved = window.localStorage.getItem(STORAGE_KEY);
       if (saved) return JSON.parse(saved) as QuoteCartItem[];
     } catch {
-      // Ignore storage read issues in restricted contexts
+      // Ignore storage read issues
     }
     return [];
   });
@@ -39,6 +48,33 @@ export default function App() {
       // Ignore storage write issues
     }
   }, [cartItems]);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      setCurrentPage(parseHashRoute(window.location.hash));
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const navigateTo = useCallback((page: PageRoute) => {
+    const targetHash = ROUTE_PATHS[page];
+    if (window.location.hash !== targetHash) {
+      window.location.hash = targetHash;
+    } else {
+      setCurrentPage(page);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, []);
+
+  const openCatalogueWithCategory = useCallback(
+    (category: ProductCategory) => {
+      setActiveCategory(category);
+      navigateTo('catalogue');
+    },
+    [navigateTo]
+  );
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -73,15 +109,15 @@ export default function App() {
         },
       ];
     });
-    showToast(`Added ${product.name} (${variant}) to Quote List`);
+    showToast(`Added ${product.name} (${variant}) to Quote Bag`);
   };
 
-  const handleQuickAdd = (product: SurgicalProduct) => {
-    const defaultVariant = product.variants[0] || 'Standard';
-    const unitPrice =
-      (product.variantPrices && product.variantPrices[defaultVariant]) ??
-      product.priceInr;
-    handleAddProduct(product, defaultVariant, 10, unitPrice);
+  const handleQuickAdd = (
+    product: SurgicalProduct,
+    variant: string,
+    unitPrice: number
+  ) => {
+    handleAddProduct(product, variant, 10, unitPrice);
   };
 
   const handleAddKit = (kit: ConfiguredKitPayload) => {
@@ -105,7 +141,7 @@ export default function App() {
         },
       ];
     });
-    showToast(`Added ${kit.kitTitle} to Quote List`);
+    showToast(`Added ${kit.kitTitle} to Quote Bag`);
   };
 
   const handleUpdateQty = (key: string, nextQty: number) => {
@@ -122,36 +158,120 @@ export default function App() {
     setCartItems((prev) => prev.filter((it) => it.key !== key));
   };
 
-  const totalLineCount = cartItems.length;
-
   return (
-    <div className="min-h-screen bg-[#07090C] text-white">
+    <div className="min-h-screen flex flex-col bg-white text-[#0B2A54]">
       <Header
-        cartCount={totalLineCount}
+        currentPage={currentPage}
+        onNavigate={navigateTo}
+        cartCount={cartItems.length}
         onOpenCart={() => setDrawerOpen(true)}
       />
 
-      <main>
-        <HeroSection />
+      <main className="flex-1">
+        {currentPage === 'home' && (
+          <>
+            <HeroSection
+              onExploreCategory={openCatalogueWithCategory}
+              onOpenOtKit={() => {
+                setOtKitTab('builder');
+                navigateTo('ot-kit');
+              }}
+            />
 
-        <SurgicalLineSection
-          onSelectProduct={(p) => setSelectedProduct(p)}
-          onQuickAdd={handleQuickAdd}
-        />
+            <CollectionTilesSection onSelectCategory={openCatalogueWithCategory} />
 
-        <OtKitBuilderSection onAddKitToQuote={handleAddKit} />
+            <HomeFeaturedSection
+              onSelectProduct={(p) => setSelectedProduct(p)}
+              onQuickAdd={handleQuickAdd}
+              onViewAllCatalogue={() => openCatalogueWithCategory('All')}
+            />
 
-        <DragCompareSection />
+            <HomeWholesaleCta
+              onNavigateContact={() => navigateTo('contact')}
+              onNavigateHeritage={() => navigateTo('heritage')}
+            />
+          </>
+        )}
 
-        <HeritageSection />
+        {currentPage === 'catalogue' && (
+          <SurgicalLineSection
+            activeCategory={activeCategory}
+            onCategoryChange={setActiveCategory}
+            onSelectProduct={(p) => setSelectedProduct(p)}
+            onQuickAdd={handleQuickAdd}
+          />
+        )}
 
-        <InquirySection
-          attachedQuoteSummary={attachedQuoteSummary}
-          onClearAttachedQuote={() => setAttachedQuoteSummary('')}
-        />
+        {currentPage === 'ot-kit' && (
+          <div>
+            {/* Compact Tab Bar Switching Between OT Kit Builder & Barrier Comparison */}
+            <div className="bg-[#F6F9FC] border-b border-[#D8E3EE]">
+              <div className="brand-container py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <p className="text-[11.5px] font-semibold text-[#457A16]">
+                    Clinical Planning Tools
+                  </p>
+                  <h1 className="font-display text-[24px] font-bold text-[#0B2A54]">
+                    OT Kit Builder & Barrier Comparison
+                  </h1>
+                </div>
+
+                <div
+                  role="tablist"
+                  aria-label="Clinical tool view"
+                  className="inline-flex p-1 bg-white border border-[#D8E3EE] rounded-lg self-start sm:self-auto"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={otKitTab === 'builder'}
+                    onClick={() => setOtKitTab('builder')}
+                    className={`px-4 py-2 rounded-md text-[12.5px] font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                      otKitTab === 'builder'
+                        ? 'bg-[#13417C] text-white'
+                        : 'text-[#4B607A] hover:text-[#13417C]'
+                    }`}
+                  >
+                    4-Layer OT Kit Builder
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={otKitTab === 'compare'}
+                    onClick={() => setOtKitTab('compare')}
+                    className={`px-4 py-2 rounded-md text-[12.5px] font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                      otKitTab === 'compare'
+                        ? 'bg-[#13417C] text-white'
+                        : 'text-[#4B607A] hover:text-[#13417C]'
+                    }`}
+                  >
+                    Compare Barrier Specs
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {otKitTab === 'builder' ? (
+              <OtKitBuilderSection onAddKitToQuote={handleAddKit} />
+            ) : (
+              <DragCompareSection />
+            )}
+          </div>
+        )}
+
+        {currentPage === 'heritage' && (
+          <HeritageSection onNavigateContact={() => navigateTo('contact')} />
+        )}
+
+        {currentPage === 'contact' && (
+          <InquirySection
+            attachedQuoteSummary={attachedQuoteSummary}
+            onClearAttachedQuote={() => setAttachedQuoteSummary('')}
+          />
+        )}
       </main>
 
-      <Footer />
+      <Footer onNavigate={navigateTo} />
 
       <ProductDetailModal
         product={selectedProduct}
@@ -165,25 +285,25 @@ export default function App() {
         onClose={() => setDrawerOpen(false)}
         onUpdateQty={handleUpdateQty}
         onRemove={handleRemoveItem}
-        onAttachToForm={(summary) => setAttachedQuoteSummary(summary)}
+        onAttachToForm={(summary) => {
+          setAttachedQuoteSummary(summary);
+          navigateTo('contact');
+        }}
       />
 
-      {/* Subtle transient feedback toast */}
       {toastMessage && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 right-6 z-[60] max-w-sm bg-[#141A1F] border border-[#d2551e]/60 px-5 py-3.5 shadow-2xl flex items-center justify-between gap-4"
+          className="fixed bottom-6 right-6 z-[60] max-w-sm bg-[#0B2A54] text-white border border-[#74B42F]/60 rounded-xl px-5 py-3.5 shadow-xl flex items-center justify-between gap-4"
         >
-          <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-white">
-            {toastMessage}
-          </span>
+          <span className="text-[12.5px] font-medium">{toastMessage}</span>
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#e27b47] hover:text-white whitespace-nowrap shrink-0"
+            className="text-[12px] font-bold text-[#A4DB5D] hover:text-white whitespace-nowrap shrink-0"
           >
-            View
+            View Bag
           </button>
         </div>
       )}

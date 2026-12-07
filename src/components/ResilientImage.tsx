@@ -23,12 +23,12 @@ export function ResilientImage({
   if (!activeSrc || stage === 'empty') {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-[#101419] text-white/40 p-6 ${className}`}
+        className={`flex flex-col items-center justify-center bg-[#EDF3F8] text-[#13417C]/70 p-6 ${className}`}
         role="img"
         aria-label={alt}
       >
-        <ShieldCheck className="w-7 h-7 mb-2 text-[#d2551e]/70" strokeWidth={1.3} />
-        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-center max-w-[18ch]">
+        <ShieldCheck className="w-7 h-7 mb-2 text-[#74B42F]" strokeWidth={1.6} />
+        <span className="text-[11px] font-semibold tracking-[0.06em] uppercase text-center max-w-[18ch]">
           {alt}
         </span>
       </div>

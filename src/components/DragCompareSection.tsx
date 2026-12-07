@@ -19,197 +19,169 @@ export function DragCompareSection() {
   };
 
   return (
-    <section
-      id="compare"
-      className="relative bg-[#07090C] border-t border-white/[0.08]"
-      style={{ paddingBlock: 'var(--hm-sec-y)' }}
-    >
-      <div
-        className="max-w-[1680px] mx-auto"
-        style={{ paddingInline: 'var(--hm-gutter)' }}
-      >
-        {/* Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-10 border-b border-white/[0.10]">
-          <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#e27b47] mb-3">
-              03. Drag-to-Compare Barrier Analysis
-            </p>
-            <h2
-              className="font-light tracking-[-0.02em] text-white leading-[1.08]"
-              style={{ fontSize: 'var(--h-title)' }}
+    <section id="compare" className="brand-container py-16 md:py-20">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-9">
+        <div>
+          <p className="text-[12px] font-semibold text-[#457A16] mb-1.5">
+            Side-by-Side Material Analysis
+          </p>
+          <h2 className="font-display text-[30px] md:text-[40px] font-bold tracking-[-0.025em] leading-[1.15] text-[#0B2A54]">
+            Compare <span className="text-[#13417C]">clinical barriers</span>
+          </h2>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {COMPARISON_PAIRS.map((item, idx) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                setActivePairIdx(idx);
+                setSplitPercent(50);
+              }}
+              className={`min-h-[38px] px-4 rounded-lg border text-[12px] font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                activePairIdx === idx
+                  ? 'border-[#13417C] bg-[#13417C] text-white'
+                  : 'border-[#D8E3EE] bg-[#F6F9FC] text-[#354E6E] hover:border-[#13417C] hover:text-[#13417C]'
+              }`}
             >
-              {pair.headline}
-            </h2>
+              {item.tabLabel}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        {/* Draggable Split Stage */}
+        <div className="lg:col-span-7 flex flex-col">
+          <div
+            ref={containerRef}
+            onPointerDown={(e) => {
+              draggingRef.current = true;
+              (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId);
+              updateFromClientX(e.clientX);
+            }}
+            onPointerMove={(e) => {
+              if (!draggingRef.current) return;
+              updateFromClientX(e.clientX);
+            }}
+            onPointerUp={() => {
+              draggingRef.current = false;
+            }}
+            onPointerCancel={() => {
+              draggingRef.current = false;
+            }}
+            className="relative w-full aspect-[4/3] lg:h-full lg:min-h-[440px] rounded-xl overflow-hidden border border-[#D8E3EE] bg-[#EDF3F8] select-none touch-none cursor-ew-resize"
+          >
+            <img
+              src={pair.imageRight}
+              alt={pair.right.name}
+              className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+              referrerPolicy="no-referrer"
+            />
+
+            <div
+              className="absolute inset-0 overflow-hidden pointer-events-none"
+              style={{ clipPath: `inset(0 ${100 - splitPercent}% 0 0)` }}
+            >
+              <img
+                src={pair.imageLeft}
+                alt={pair.left.name}
+                className="w-full h-full object-cover"
+                referrerPolicy="no-referrer"
+              />
+            </div>
+
+            <div
+              className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#0B2A54]/92 to-transparent pointer-events-none"
+              aria-hidden="true"
+            />
+
+            <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between pointer-events-none text-white">
+              <div className="max-w-[44%]">
+                <span className="text-[10.5px] font-bold text-[#A4DB5D] block">
+                  Option A
+                </span>
+                <span className="font-display text-[15px] font-bold">
+                  {pair.left.name}
+                </span>
+              </div>
+              <div className="max-w-[44%] text-right">
+                <span className="text-[10.5px] font-bold text-[#D7E6F5] block">
+                  Option B
+                </span>
+                <span className="font-display text-[15px] font-bold">
+                  {pair.right.name}
+                </span>
+              </div>
+            </div>
+
+            <div
+              className="absolute inset-y-0 w-[2px] bg-white pointer-events-none"
+              style={{ left: `${splitPercent}%` }}
+            >
+              <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-[#13417C] border-2 border-[#74B42F] flex items-center justify-center text-white shadow-lg">
+                <MoveHorizontal className="w-4 h-4" strokeWidth={2} />
+              </div>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {COMPARISON_PAIRS.map((item, idx) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  setActivePairIdx(idx);
-                  setSplitPercent(50);
-                }}
-                className={`px-4 py-2.5 font-mono text-[10.5px] uppercase tracking-[0.15em] border transition-colors whitespace-nowrap shrink-0 ${
-                  activePairIdx === idx
-                    ? 'border-[#d2551e] bg-[#d2551e]/15 text-white'
-                    : 'border-white/[0.14] text-white/60 hover:border-white/35 hover:text-white'
-                }`}
-              >
-                {item.tabLabel}
-              </button>
-            ))}
+          <div className="mt-3 flex items-center justify-between gap-4">
+            <span className="text-[12px] text-[#536882]">
+              Drag handle or slide to inspect barrier texture and finish
+            </span>
+            <input
+              type="range"
+              min={12}
+              max={88}
+              value={Math.round(splitPercent)}
+              onChange={(e) => setSplitPercent(Number(e.target.value))}
+              aria-label="Adjust comparison split"
+              className="w-36 accent-[#13417C]"
+            />
           </div>
         </div>
 
-        {/* Interactive Split Comparison Viewport */}
-        <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          {/* Draggable Image Stage */}
-          <div className="lg:col-span-7 flex flex-col">
+        {/* Right Side-by-Side Spec Cards */}
+        <div className="lg:col-span-5 grid grid-cols-1 gap-4">
+          {[
+            { label: 'Option A', data: pair.left },
+            { label: 'Option B', data: pair.right },
+          ].map(({ label, data }) => (
             <div
-              ref={containerRef}
-              onPointerDown={(e) => {
-                draggingRef.current = true;
-                (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId);
-                updateFromClientX(e.clientX);
-              }}
-              onPointerMove={(e) => {
-                if (!draggingRef.current) return;
-                updateFromClientX(e.clientX);
-              }}
-              onPointerUp={() => {
-                draggingRef.current = false;
-              }}
-              onPointerCancel={() => {
-                draggingRef.current = false;
-              }}
-              className="relative w-full aspect-[4/3] lg:h-full lg:min-h-[460px] overflow-hidden border border-white/[0.12] bg-[#0F1114] select-none touch-none cursor-ew-resize"
+              key={label}
+              className="p-6 bg-[#F6F9FC] border border-[#D8E3EE] rounded-xl flex flex-col justify-between gap-4"
             >
-              {/* Right Layer (Full Base) */}
-              <img
-                src={pair.imageRight}
-                alt={pair.right.name}
-                className="absolute inset-0 w-full h-full object-cover pointer-events-none"
-                referrerPolicy="no-referrer"
-              />
-
-              {/* Left Layer (Clipped by Drag Position) */}
-              <div
-                className="absolute inset-0 overflow-hidden pointer-events-none"
-                style={{ clipPath: `inset(0 ${100 - splitPercent}% 0 0)` }}
-              >
-                <img
-                  src={pair.imageLeft}
-                  alt={pair.left.name}
-                  className="w-full h-full object-cover"
-                  referrerPolicy="no-referrer"
-                />
-              </div>
-
-              {/* Subtle Bottom Readability Scrim */}
-              <div
-                className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#07090C]/90 to-transparent pointer-events-none"
-                aria-hidden="true"
-              />
-
-              {/* Left & Right Material Captions */}
-              <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between pointer-events-none">
-                <div className="max-w-[44%]">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#e27b47] block">
-                    System A
-                  </span>
-                  <span className="text-[13px] md:text-[14px] text-white font-medium">
-                    {pair.left.name}
-                  </span>
-                </div>
-                <div className="max-w-[44%] text-right">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/60 block">
-                    System B
-                  </span>
-                  <span className="text-[13px] md:text-[14px] text-white font-medium">
-                    {pair.right.name}
-                  </span>
-                </div>
-              </div>
-
-              {/* Draggable Vertical Hairline & Handle */}
-              <div
-                className="absolute inset-y-0 w-px bg-white/80 pointer-events-none"
-                style={{ left: `${splitPercent}%` }}
-              >
-                <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-10 h-10 bg-[#d2551e] border border-white/40 flex items-center justify-center text-white shadow-xl">
-                  <MoveHorizontal className="w-4 h-4" strokeWidth={1.8} />
-                </div>
-              </div>
-            </div>
-
-            {/* Keyboard Accessible Range Slider */}
-            <div className="mt-3 flex items-center justify-between gap-4">
-              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/45">
-                Drag divider or slide to compare surface & weave
-              </span>
-              <input
-                type="range"
-                min={12}
-                max={88}
-                value={Math.round(splitPercent)}
-                onChange={(e) => setSplitPercent(Number(e.target.value))}
-                aria-label="Adjust comparison split position"
-                className="w-36 accent-[#d2551e]"
-              />
-            </div>
-          </div>
-
-          {/* Right Technical Ledger */}
-          <div className="lg:col-span-5 grid grid-cols-1 gap-4">
-            {[
-              { side: 'System A', data: pair.left, accent: true },
-              { side: 'System B', data: pair.right, accent: false },
-            ].map(({ side, data, accent }) => (
-              <div
-                key={side}
-                className="p-6 bg-[#0C0F14] border border-white/[0.10] flex flex-col justify-between gap-5"
-              >
+              <div className="flex items-baseline justify-between gap-3 pb-3 border-b border-[#D8E3EE]">
                 <div>
-                  <div className="flex items-baseline justify-between gap-4 border-b border-white/[0.08] pb-4">
-                    <div>
-                      <span
-                        className={`font-mono text-[10px] uppercase tracking-[0.18em] ${
-                          accent ? 'text-[#e27b47]' : 'text-white/50'
-                        }`}
-                      >
-                        {side} · {data.subtitle}
-                      </span>
-                      <h3 className="text-[18px] font-normal text-white mt-1">
-                        {data.name}
-                      </h3>
-                    </div>
-                    <span className="font-mono text-[14px] text-white tabular-nums shrink-0">
-                      {data.price}
-                    </span>
-                  </div>
-
-                  <p className="mt-3.5 text-[13px] leading-[1.55] text-white/65">
-                    {data.bestFor}
-                  </p>
-
-                  <dl className="mt-5 grid grid-cols-2 gap-x-5 gap-y-3.5">
-                    {data.metrics.map((m) => (
-                      <div key={m.label} className="border-t border-white/[0.07] pt-2.5">
-                        <dt className="font-mono text-[9.5px] uppercase tracking-[0.15em] text-white/45">
-                          {m.label}
-                        </dt>
-                        <dd className="mt-1 text-[12.5px] text-white/90 font-normal">
-                          {m.value}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
+                  <span className="text-[11px] font-semibold text-[#457A16]">
+                    {label} · {data.subtitle}
+                  </span>
+                  <h3 className="font-display text-[18px] font-bold text-[#0B2A54] mt-0.5">
+                    {data.name}
+                  </h3>
                 </div>
+                <span className="text-[14.5px] font-bold text-[#13417C] tabular-nums shrink-0">
+                  {data.price}
+                </span>
               </div>
-            ))}
-          </div>
+
+              <p className="text-[13px] leading-[1.6] text-[#4B607A]">{data.bestFor}</p>
+
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
+                {data.metrics.map((m) => (
+                  <div key={m.label} className="border-t border-[#D8E3EE] pt-2">
+                    <dt className="text-[10.5px] font-semibold text-[#536882]">
+                      {m.label}
+                    </dt>
+                    <dd className="text-[12.5px] font-semibold text-[#0B2A54] mt-0.5">
+                      {m.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ))}
         </div>
       </div>
     </section>

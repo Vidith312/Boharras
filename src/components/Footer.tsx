@@ -1,123 +1,155 @@
-import { ArrowUpRight } from 'lucide-react';
 import { BUSINESS_INFO } from '../data/products';
+import { PageRoute, ROUTE_PATHS } from '../types/navigation';
+import { BRAND_LOGO_SRC } from './Header';
 
-export function Footer() {
+interface FooterProps {
+  onNavigate: (page: PageRoute) => void;
+}
+
+export function Footer({ onNavigate }: FooterProps) {
+  const go = (page: PageRoute) => (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    onNavigate(page);
+  };
+
   return (
-    <footer className="bg-[#050709] border-t border-white/[0.10] text-white">
-      <div
-        className="max-w-[1680px] mx-auto py-14 md:py-16"
-        style={{ paddingInline: 'var(--hm-gutter)' }}
-      >
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/[0.08]">
-          {/* Brand Column */}
-          <div className="md:col-span-5 space-y-4">
-            <a
-              href="#top"
-              className="inline-block text-[18px] font-medium tracking-[0.26em] uppercase text-white"
-            >
-              BOHARRAS
-            </a>
-            <p className="text-[13.5px] leading-[1.65] text-white/60 max-w-[40ch]">
-              {BUSINESS_INFO.companyName} ({BUSINESS_INFO.brandName}) — Manufacturer &
-              institutional supplier of certified surgical disposables in Chennai for over
-              five decades.
-            </p>
-            <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-white/45">
-              {BUSINESS_INFO.addressLine1} · {BUSINESS_INFO.addressLine2}
-            </p>
-          </div>
-
-          {/* Navigation Column */}
-          <div className="md:col-span-3 space-y-3">
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#e27b47]">
-              Navigation
-            </p>
-            <ul className="space-y-2.5 text-[13.5px] text-white/70">
-              <li>
-                <a href="#surgical-line" className="hover:text-white transition-colors">
-                  Surgical Essentials
-                </a>
-              </li>
-              <li>
-                <a href="#ot-kit" className="hover:text-white transition-colors">
-                  OT Kit Configurator
-                </a>
-              </li>
-              <li>
-                <a href="#compare" className="hover:text-white transition-colors">
-                  Barrier Spec Comparison
-                </a>
-              </li>
-              <li>
-                <a href="#heritage" className="hover:text-white transition-colors">
-                  50-Year Chennai Heritage
-                </a>
-              </li>
-              <li>
-                <a href="#inquiry" className="hover:text-white transition-colors">
-                  Institutional Inquiry
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          {/* Channels Column */}
-          <div className="md:col-span-4 space-y-3">
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#e27b47]">
-              Official Channels
-            </p>
-            <ul className="space-y-2.5 text-[13.5px] text-white/75">
-              <li>
-                <a
-                  href={`https://wa.me/${BUSINESS_INFO.whatsappNumber}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
-                >
-                  <span>WhatsApp Trade Desk ({BUSINESS_INFO.whatsappDisplay})</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-white/45" />
-                </a>
-              </li>
-              <li>
-                <a
-                  href={BUSINESS_INFO.website}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
-                >
-                  <span>www.hygynkart.com</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-white/45" />
-                </a>
-              </li>
-              <li>
-                <a
-                  href={BUSINESS_INFO.instagram}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
-                >
-                  <span>Instagram @boharrasinc</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-white/45" />
-                </a>
-              </li>
-              <li>
-                <a
-                  href={BUSINESS_INFO.facebook}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
-                >
-                  <span>Facebook @dr.bohrras</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-white/45" />
-                </a>
-              </li>
-            </ul>
-          </div>
+    <footer className="bg-[#0B2A54] text-white border-t-4 border-[#74B42F]">
+      <div className="brand-container py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10">
+        {/* Brand Column with Dr.Bohrras Logo */}
+        <div className="lg:col-span-4 space-y-4">
+          <a
+            href={ROUTE_PATHS.home}
+            onClick={go('home')}
+            className="inline-flex items-center gap-3"
+          >
+            <span className="w-11 h-11 rounded-lg overflow-hidden bg-white border border-white/20 shrink-0">
+              <img
+                src={BRAND_LOGO_SRC}
+                alt="Dr.Bohrras official logo"
+                className="w-full h-full object-cover scale-[2.35]"
+              />
+            </span>
+            <span className="font-display text-[20px] font-bold tracking-[-0.02em] text-white">
+              Dr.Bohrras
+            </span>
+          </a>
+          <p className="text-[13px] leading-[1.75] text-[#C8D9EB] max-w-[36ch]">
+            {BUSINESS_INFO.companyName} ({BUSINESS_INFO.brandName}). Surgical disposables
+            and clinical barrier supplies backed by over 50 years of heritage in Sowcarpet,
+            Chennai.
+          </p>
+          <a
+            href={`https://wa.me/${BUSINESS_INFO.whatsappNumber}`}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-block text-[13px] font-semibold text-[#A4DB5D] hover:underline"
+          >
+            WhatsApp Trade Desk ({BUSINESS_INFO.whatsappDisplay}) ↗
+          </a>
         </div>
 
-        <div className="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.16em] text-white/40">
-          <span>© {new Date().getFullYear()} Boharras Inc. · Hygynkart Surgical Division</span>
-          <span>Mint Street, Sowcarpet, Chennai · Tamil Nadu, India</span>
+        {/* Explore Pages */}
+        <div className="lg:col-span-2 flex flex-col gap-2.5">
+          <h3 className="font-display text-[15px] font-bold text-white mb-1">Pages</h3>
+          <a
+            href={ROUTE_PATHS.home}
+            onClick={go('home')}
+            className="text-[13px] text-[#C8D9EB] hover:text-[#A4DB5D] transition-colors"
+          >
+            Home
+          </a>
+          <a
+            href={ROUTE_PATHS.catalogue}
+            onClick={go('catalogue')}
+            className="text-[13px] text-[#C8D9EB] hover:text-[#A4DB5D] transition-colors"
+          >
+            Surgical Catalogue
+          </a>
+          <a
+            href={ROUTE_PATHS['ot-kit']}
+            onClick={go('ot-kit')}
+            className="text-[13px] text-[#C8D9EB] hover:text-[#A4DB5D] transition-colors"
+          >
+            OT Kit & Spec Compare
+          </a>
+          <a
+            href={ROUTE_PATHS.heritage}
+            onClick={go('heritage')}
+            className="text-[13px] text-[#C8D9EB] hover:text-[#A4DB5D] transition-colors"
+          >
+            50-Year Heritage
+          </a>
+          <a
+            href={ROUTE_PATHS.contact}
+            onClick={go('contact')}
+            className="text-[13px] text-[#C8D9EB] hover:text-[#A4DB5D] transition-colors"
+          >
+            Contact & Quote
+          </a>
+        </div>
+
+        {/* Company Links */}
+        <div className="lg:col-span-3 flex flex-col gap-2.5">
+          <h3 className="font-display text-[15px] font-bold text-white mb-1">
+            Official Channels
+          </h3>
+          <a
+            href={BUSINESS_INFO.website}
+            target="_blank"
+            rel="noreferrer"
+            className="text-[13px] text-[#C8D9EB] hover:text-[#A4DB5D] transition-colors"
+          >
+            www.hygynkart.com ↗
+          </a>
+          <a
+            href={BUSINESS_INFO.instagram}
+            target="_blank"
+            rel="noreferrer"
+            className="text-[13px] text-[#C8D9EB] hover:text-[#A4DB5D] transition-colors"
+          >
+            Instagram @boharrasinc ↗
+          </a>
+          <a
+            href={BUSINESS_INFO.facebook}
+            target="_blank"
+            rel="noreferrer"
+            className="text-[13px] text-[#C8D9EB] hover:text-[#A4DB5D] transition-colors"
+          >
+            Facebook @dr.bohrras ↗
+          </a>
+        </div>
+
+        {/* Registered Chennai Address Column */}
+        <div className="lg:col-span-3 flex flex-col justify-between gap-4">
+          <div>
+            <h3 className="font-display text-[15px] font-bold text-white mb-2">
+              Registered Dispatch Desk
+            </h3>
+            <p className="text-[13px] leading-[1.7] text-[#C8D9EB]">
+              {BUSINESS_INFO.addressLine1}
+              <br />
+              {BUSINESS_INFO.addressLine2}
+            </p>
+          </div>
+          <p className="text-[12px] text-[#A4DB5D] font-medium">
+            Chennai Priority Dispatch · Tamil Nadu Supply
+          </p>
+        </div>
+      </div>
+
+      <div className="border-t border-white/12">
+        <div className="brand-container py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[12px] text-[#9BB4CF]">
+          <span>
+            © {new Date().getFullYear()} Dr.Bohrras · {BUSINESS_INFO.companyName} (
+            {BUSINESS_INFO.brandName}). All rights reserved.
+          </span>
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="font-semibold text-white hover:text-[#A4DB5D] transition-colors"
+          >
+            Back to top ↑
+          </button>
         </div>
       </div>
     </footer>

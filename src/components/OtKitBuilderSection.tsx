@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { motion } from 'motion/react';
 import { Check, Layers, Plus } from 'lucide-react';
 import { OT_KIT_LAYERS } from '../data/products';
 import { EDITORIAL_ASSETS } from '../data/assets';
@@ -17,12 +16,10 @@ interface OtKitBuilderSectionProps {
 }
 
 const VOLUME_TIERS = [
-  { count: 25, label: '25 Procedures', context: 'Private Clinic Pack', discount: 0 },
-  { count: 100, label: '100 Procedures', context: 'Chennai 30-Day Supply', discount: 0.05 },
-  { count: 500, label: '500 Procedures', context: 'Hospital Institutional', discount: 0.12 },
+  { count: 25, label: '25 Procedures', context: 'Clinic Trial Pack', discount: 0 },
+  { count: 100, label: '100 Procedures', context: 'Chennai 30-Day Pack', discount: 0.05 },
+  { count: 500, label: '500 Procedures', context: 'Hospital Bulk Rate', discount: 0.12 },
 ] as const;
-
-const EASE_POV: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export function OtKitBuilderSection({ onAddKitToQuote }: OtKitBuilderSectionProps) {
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({
@@ -51,7 +48,6 @@ export function OtKitBuilderSection({ onAddKitToQuote }: OtKitBuilderSectionProp
 
     return {
       chosen,
-      rawPerProcedure,
       discountedPerProcedure,
       total,
     };
@@ -77,52 +73,42 @@ export function OtKitBuilderSection({ onAddKitToQuote }: OtKitBuilderSectionProp
   return (
     <section
       id="ot-kit"
-      className="relative bg-[#0A0D11] border-t border-white/[0.08]"
-      style={{ paddingBlock: 'var(--hm-sec-y)' }}
+      className="bg-[#EDF3F8] border-y border-[#D8E3EE] py-16 md:py-20"
     >
-      <div
-        className="max-w-[1680px] mx-auto"
-        style={{ paddingInline: 'var(--hm-gutter)' }}
-      >
-        {/* Header */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end pb-10 border-b border-white/[0.10]">
-          <div className="lg:col-span-7">
-            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#e27b47] mb-3">
-              02. Interactive OT Kit Configurator
+      <div className="brand-container">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#D8E3EE]">
+          <div>
+            <p className="text-[12px] font-semibold text-[#457A16] mb-1.5">
+              Custom Procedure Assembly
             </p>
-            <h2
-              className="font-light tracking-[-0.02em] text-white leading-[1.08]"
-              style={{ fontSize: 'var(--h-title)' }}
-            >
-              Build a Procedure-Ready Surgical Kit.
+            <h2 className="font-display text-[30px] md:text-[40px] font-bold tracking-[-0.025em] leading-[1.15] text-[#0B2A54]">
+              Configure a <span className="text-[#13417C]">surgical OT kit</span>
             </h2>
           </div>
-          <div className="lg:col-span-5 lg:text-right">
-            <p className="text-[14.5px] leading-[1.6] text-white/65 max-w-[44ch] lg:ml-auto">
-              Assemble all four sterile protection layers tailored to your specialty. Pricing
-              updates live for clinic trials or monthly hospital procurement.
-            </p>
-          </div>
+          <p className="text-[14.5px] leading-[1.65] text-[#4B607A] max-w-[46ch]">
+            Assemble all four sterile protection layers for your operating room. Wholesale
+            procedure pricing calculates automatically by volume tier.
+          </p>
         </div>
 
-        {/* 2-Column Split: Left 4-Layer Selector, Right Sticky Architectural Summary */}
-        <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          {/* Layer Controls */}
-          <div className="lg:col-span-7 flex flex-col divide-y divide-white/[0.10] border-y border-white/[0.10]">
+        <div className="mt-9 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Left 4-Layer Controls */}
+          <div className="lg:col-span-7 space-y-5">
             {OT_KIT_LAYERS.map((layer) => (
-              <div key={layer.step} className="py-7">
+              <div
+                key={layer.step}
+                className="bg-white border border-[#D8E3EE] rounded-xl p-5 md:p-6"
+              >
                 <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
-                  <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-[11px] text-[#e27b47] tracking-[0.16em] tabular-nums">
+                  <div className="flex items-baseline gap-2.5">
+                    <span className="text-[12px] font-bold text-[#457A16] tabular-nums">
                       {layer.step}.
                     </span>
-                    <h3 className="text-[17px] font-normal text-white">
+                    <h3 className="font-display text-[18px] font-bold text-[#0B2A54]">
                       {layer.layerName}
                     </h3>
                   </div>
-                  <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-white/45">
-                    {layer.subtitle}
-                  </span>
+                  <span className="text-[12px] text-[#536882]">{layer.subtitle}</span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -138,40 +124,40 @@ export function OtKitBuilderSection({ onAddKitToQuote }: OtKitBuilderSectionProp
                             [layer.step]: opt.id,
                           }))
                         }
-                        className={`text-left p-4 border transition-colors duration-150 flex flex-col justify-between gap-3 ${
+                        className={`text-left p-4 rounded-lg border transition-colors flex flex-col justify-between gap-3 ${
                           isSelected
-                            ? 'border-[#d2551e] bg-[#d2551e]/[0.10]'
-                            : 'border-white/[0.10] bg-[#0F1218] hover:border-white/30'
+                            ? 'border-[#13417C] bg-[#EEF6E6]/65'
+                            : 'border-[#D8E3EE] bg-[#F6F9FC] hover:border-[#13417C]/50 hover:bg-white'
                         }`}
                       >
                         <div>
-                          <div className="flex items-start justify-between gap-3">
-                            <span className="text-[14px] font-medium text-white leading-snug">
+                          <div className="flex items-start justify-between gap-2">
+                            <span className="font-display text-[14.5px] font-bold text-[#0B2A54] leading-snug">
                               {opt.title}
                             </span>
                             <span
-                              className={`w-4 h-4 mt-0.5 flex items-center justify-center border shrink-0 ${
+                              className={`w-4 h-4 mt-0.5 rounded-full border flex items-center justify-center shrink-0 ${
                                 isSelected
-                                  ? 'border-[#e27b47] bg-[#d2551e] text-white'
-                                  : 'border-white/25'
+                                  ? 'border-[#74B42F] bg-[#74B42F] text-white'
+                                  : 'border-[#B5C6D8] bg-white'
                               }`}
                             >
-                              {isSelected && <Check className="w-3 h-3" strokeWidth={2.5} />}
+                              {isSelected && <Check className="w-2.5 h-2.5" strokeWidth={3} />}
                             </span>
                           </div>
-                          <p className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#e27b47]">
+                          <p className="mt-1 text-[11px] font-semibold text-[#457A16]">
                             {opt.specBadge}
                           </p>
-                          <p className="mt-2 text-[12.5px] leading-[1.5] text-white/60">
+                          <p className="mt-1.5 text-[12.5px] leading-[1.55] text-[#4B607A]">
                             {opt.notes}
                           </p>
                         </div>
 
-                        <div className="pt-2.5 border-t border-white/[0.08] flex items-baseline justify-between">
-                          <span className="font-mono text-[13px] text-white tabular-nums">
+                        <div className="pt-2.5 border-t border-[#D8E3EE] flex items-baseline justify-between">
+                          <span className="text-[14px] font-bold text-[#13417C] tabular-nums">
                             ₹{opt.unitPrice.toFixed(opt.unitPrice % 1 === 0 ? 0 : 2)}
                           </span>
-                          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-white/45">
+                          <span className="text-[11px] text-[#536882]">
                             {opt.unitLabel}
                           </span>
                         </div>
@@ -183,40 +169,32 @@ export function OtKitBuilderSection({ onAddKitToQuote }: OtKitBuilderSectionProp
             ))}
           </div>
 
-          {/* Right Live Architectural Kit Manifest */}
-          <motion.aside
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, ease: EASE_POV }}
-            className="lg:col-span-5 lg:sticky lg:top-28 bg-[#0E1217] border border-white/[0.12]"
-          >
-            {/* Visual Top Frame */}
-            <div className="relative h-52 overflow-hidden border-b border-white/[0.10]">
+          {/* Right Sticky Kit Summary */}
+          <aside className="lg:col-span-5 lg:sticky lg:top-24 bg-white border border-[#D8E3EE] rounded-xl overflow-hidden">
+            <div className="relative h-48 overflow-hidden bg-[#0B2A54]">
               <img
                 src={EDITORIAL_ASSETS.editorialSurgeonGown}
                 alt="Configured surgical theatre protective garment kit"
                 className="w-full h-full object-cover object-top"
                 referrerPolicy="no-referrer"
               />
-              <div className="absolute inset-0 pov-scrim-card" aria-hidden="true" />
-              <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between">
+              <div className="absolute inset-0 brand-tile-scrim" aria-hidden="true" />
+              <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between text-white">
                 <div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#e27b47]">
+                  <p className="text-[11px] font-semibold text-[#A4DB5D]">
                     Active Kit Manifest
                   </p>
-                  <p className="text-[18px] font-light text-white mt-0.5">
+                  <p className="font-display text-[20px] font-bold mt-0.5">
                     4-Layer Clinical Assembly
                   </p>
                 </div>
-                <Layers className="w-5 h-5 text-white/60" strokeWidth={1.4} />
+                <Layers className="w-5 h-5 text-[#A4DB5D]" strokeWidth={1.8} />
               </div>
             </div>
 
-            <div className="p-6 flex flex-col gap-6">
-              {/* Volume Tier Selector */}
+            <div className="p-6 space-y-5">
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/50 mb-2.5">
+                <p className="text-[11.5px] font-semibold text-[#457A16] mb-2.5">
                   Procurement Volume Tier
                 </p>
                 <div className="grid grid-cols-3 gap-2">
@@ -225,85 +203,87 @@ export function OtKitBuilderSection({ onAddKitToQuote }: OtKitBuilderSectionProp
                       key={tier.count}
                       type="button"
                       onClick={() => setTierIndex(idx)}
-                      className={`p-2.5 border text-left transition-colors ${
+                      className={`p-2.5 rounded-lg border text-left transition-colors ${
                         tierIndex === idx
-                          ? 'border-[#d2551e] bg-[#d2551e]/15 text-white'
-                          : 'border-white/[0.10] text-white/60 hover:border-white/30 hover:text-white'
+                          ? 'border-[#13417C] bg-[#13417C] text-white'
+                          : 'border-[#D8E3EE] bg-[#F6F9FC] text-[#0B2A54] hover:border-[#13417C]'
                       }`}
                     >
-                      <span className="block font-mono text-[11px] tabular-nums font-medium">
+                      <span className="block text-[12.5px] font-bold tabular-nums">
                         {tier.count} Kits
                       </span>
-                      <span className="block text-[10px] text-white/50 mt-0.5 truncate">
-                        {tier.discount > 0 ? `-${tier.discount * 100}% Tier` : 'Trial Rate'}
+                      <span
+                        className={`block text-[10.5px] mt-0.5 truncate ${
+                          tierIndex === idx ? 'text-[#A4DB5D]' : 'text-[#536882]'
+                        }`}
+                      >
+                        {tier.discount > 0 ? `Save ${tier.discount * 100}%` : 'Clinic Trial'}
                       </span>
                     </button>
                   ))}
                 </div>
               </div>
 
-              {/* Selected Layers Breakdown */}
-              <div className="space-y-3 border-y border-white/[0.10] py-4">
+              <div className="space-y-3 border-y border-[#E6EEF5] py-4">
                 {kitSummary.chosen.map(({ step, layerName, option }) => (
                   <div
                     key={step}
-                    className="flex items-start justify-between gap-4 text-[13px]"
+                    className="flex items-start justify-between gap-3 text-[13px]"
                   >
                     <div className="min-w-0">
-                      <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/45 block">
+                      <span className="text-[11px] font-semibold text-[#457A16] block">
                         {step}. {layerName}
                       </span>
-                      <span className="text-white/90 block truncate">{option.title}</span>
+                      <span className="text-[#0B2A54] font-medium block truncate">
+                        {option.title}
+                      </span>
                     </div>
-                    <span className="font-mono text-[12px] text-white/80 tabular-nums shrink-0 mt-3.5">
+                    <span className="text-[13px] font-bold text-[#13417C] tabular-nums shrink-0 mt-3.5">
                       ₹{option.unitPrice.toFixed(option.unitPrice % 1 === 0 ? 0 : 2)}
                     </span>
                   </div>
                 ))}
               </div>
 
-              {/* Totals */}
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <div className="flex items-baseline justify-between">
-                  <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-white/55">
-                    Per Procedure Estimate
-                  </span>
-                  <span className="font-mono text-[16px] text-white tabular-nums">
+                  <span className="text-[12.5px] text-[#536882]">Per Procedure Rate</span>
+                  <span className="text-[15px] font-bold text-[#0B2A54] tabular-nums">
                     ₹{kitSummary.discountedPerProcedure.toFixed(2)}
                   </span>
                 </div>
                 <div className="flex items-baseline justify-between">
-                  <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-white/55">
+                  <span className="text-[13px] font-semibold text-[#0B2A54]">
                     {selectedTier.label} ({selectedTier.context})
                   </span>
-                  <span className="font-mono text-[22px] text-[#e27b47] tabular-nums font-medium">
+                  <span className="font-display text-[24px] font-bold text-[#13417C] tabular-nums">
                     ₹{Math.round(kitSummary.total).toLocaleString('en-IN')}
                   </span>
                 </div>
-                <p className="font-mono text-[10px] text-white/40 tracking-[0.12em] uppercase">
-                  Excl. 5% GST · Same-day dispatch in Chennai
+                <p className="text-[11.5px] text-[#536882]">
+                  Excl. 5% GST · Direct dispatch from Mint Street, Chennai
                 </p>
               </div>
 
               <button
                 type="button"
                 onClick={handleAddKit}
-                className="pov-chamfer-sm w-full py-3.5 px-6 bg-[#d2551e] hover:bg-[#e27b47] text-white font-mono text-[11px] uppercase tracking-[0.18em] transition-colors flex items-center justify-center gap-2.5"
+                className="w-full min-h-[46px] px-6 bg-[#13417C] hover:bg-[#1A5299] text-white rounded-lg text-[13px] font-semibold transition-colors flex items-center justify-center gap-2"
               >
                 {addedFeedback ? (
                   <>
-                    <Check className="w-4 h-4" strokeWidth={2} />
-                    <span>Kit Added to Quote List</span>
+                    <Check className="w-4 h-4 text-[#A4DB5D]" strokeWidth={2.4} />
+                    <span>Kit Added to Quote Bag</span>
                   </>
                 ) : (
                   <>
-                    <Plus className="w-4 h-4" strokeWidth={1.8} />
-                    <span>Add Complete Kit to Quote List</span>
+                    <Plus className="w-4 h-4 text-[#A4DB5D]" strokeWidth={2.2} />
+                    <span>Add Complete Kit to Quote Bag</span>
                   </>
                 )}
               </button>
             </div>
-          </motion.aside>
+          </aside>
         </div>
       </div>
     </section>

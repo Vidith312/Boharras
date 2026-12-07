@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { motion } from 'motion/react';
-import { FileText, MessageCircle, Minus, Plus, Trash2, X } from 'lucide-react';
+import { FileText, MessageCircle, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { BUSINESS_INFO } from '../data/products';
 
 export interface QuoteCartItem {
@@ -20,8 +20,6 @@ interface QuoteDrawerProps {
   onRemove: (key: string) => void;
   onAttachToForm: (formattedText: string) => void;
 }
-
-const EASE_POV: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export function QuoteDrawer({
   open,
@@ -60,75 +58,79 @@ export function QuoteDrawer({
     .join('\n');
 
   const whatsappUrl = `https://wa.me/${BUSINESS_INFO.whatsappNumber}?text=${encodeURIComponent(
-    `Hello Boharras Inc. (Hygynkart),\nPlease share a formal wholesale quotation for the following surgical disposables:\n\n${formattedOrderList}\n\nEstimated Subtotal: ₹${Math.round(
+    `Hello Dr.Bohrras / Boharras Inc. (Hygynkart),\nPlease share a formal wholesale quotation for the following surgical disposables:\n\n${formattedOrderList}\n\nEstimated Subtotal: ₹${Math.round(
       subtotal
     ).toLocaleString('en-IN')} (+5% GST)`
   )}`;
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex justify-end bg-[#07090C]/75 backdrop-blur-sm"
+      className="fixed inset-0 z-[80] flex justify-end bg-[#0B2A54]/60 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
-      aria-label="Wholesale Quote List"
+      aria-label="Wholesale Quote Bag"
       onClick={onClose}
     >
       <motion.aside
         initial={{ x: '100%' }}
         animate={{ x: 0 }}
-        transition={{ duration: 0.42, ease: EASE_POV }}
+        transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[480px] h-full bg-[#0A0D11] border-l border-white/[0.12] flex flex-col justify-between text-white"
+        className="w-full max-w-[440px] h-full bg-white text-[#0B2A54] shadow-[-8px_0_32px_rgba(11,42,84,0.16)] flex flex-col justify-between p-6"
       >
-        {/* Top Bar */}
-        <div className="px-6 py-5 border-b border-white/[0.10] flex items-center justify-between">
+        {/* Header */}
+        <div className="flex items-start justify-between pb-5 border-b border-[#D8E3EE]">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#e27b47]">
-              Boharras Inc. · Trade Desk
+            <p className="text-[11px] font-semibold text-[#457A16] mb-1">
+              Dr.Bohrras · Trade Desk
             </p>
-            <h2 className="text-[19px] font-light text-white mt-0.5">
-              Your Quote List ({items.length})
+            <h2 className="font-display text-[22px] font-bold leading-none text-[#0B2A54]">
+              Quote Bag{' '}
+              <span className="text-[14px] font-semibold text-[#536882] tabular-nums">
+                ({items.length})
+              </span>
             </h2>
           </div>
+
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close quote list"
-            className="w-10 h-10 flex items-center justify-center border border-white/[0.14] text-white/70 hover:text-white hover:border-white transition-colors"
+            aria-label="Close quote bag"
+            className="w-9 h-9 rounded-lg border border-[#D8E3EE] flex items-center justify-center text-[#13417C] hover:bg-[#EDF3F8] transition-colors"
           >
-            <X className="w-4 h-4" strokeWidth={1.6} />
+            <X className="w-4 h-4" strokeWidth={2} />
           </button>
         </div>
 
-        {/* Item List */}
-        <div className="flex-1 overflow-y-auto px-6 py-5">
+        {/* Cart Items */}
+        <div className="flex-1 overflow-y-auto py-3">
           {items.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center py-12">
-              <p className="text-[16px] font-light text-white/85">
-                Your wholesale quote list is empty.
+              <ShoppingBag className="w-9 h-9 text-[#74B42F] mb-3" strokeWidth={1.6} />
+              <p className="font-display text-[18px] font-bold text-[#0B2A54]">
+                Your quote bag is empty.
               </p>
-              <p className="mt-2 text-[13px] text-white/50 max-w-[30ch]">
-                Add surgical gowns, nitrile gloves, N95 masks, or a custom 4-layer OT kit to
-                build an institutional quote.
+              <p className="mt-2 text-[13px] text-[#536882] max-w-[28ch]">
+                Add surgical gowns, nitrile gloves, N95 masks, or a custom 4-layer OT kit.
               </p>
               <button
                 type="button"
                 onClick={onClose}
-                className="mt-6 font-mono text-[11px] uppercase tracking-[0.18em] text-[#e27b47] border-b border-[#e27b47] pb-1"
+                className="mt-6 min-h-[42px] px-6 bg-[#13417C] text-white text-[13px] font-semibold rounded-lg hover:bg-[#1A5299] transition-colors"
               >
-                Browse Surgical Line
+                Explore Surgical Line
               </button>
             </div>
           ) : (
-            <ul className="divide-y divide-white/[0.08]">
+            <ul className="divide-y divide-[#E6EEF5]">
               {items.map((item) => (
-                <li key={item.key} className="py-4 first:pt-0">
+                <li key={item.key} className="py-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-[14px] font-medium text-white leading-snug">
+                      <h3 className="font-display text-[14.5px] font-bold text-[#0B2A54] leading-snug">
                         {item.title}
-                      </p>
-                      <p className="font-mono text-[10px] uppercase tracking-[0.13em] text-white/50 mt-1 line-clamp-2">
+                      </h3>
+                      <p className="text-[11.5px] text-[#536882] mt-1 line-clamp-2">
                         {item.subtitle}
                       </p>
                     </div>
@@ -136,40 +138,40 @@ export function QuoteDrawer({
                       type="button"
                       onClick={() => onRemove(item.key)}
                       aria-label={`Remove ${item.title}`}
-                      className="text-white/40 hover:text-[#e27b47] transition-colors p-1 shrink-0"
+                      className="p-1 text-[#8698AE] hover:text-[#13417C] transition-colors shrink-0"
                     >
-                      <Trash2 className="w-3.5 h-3.5" strokeWidth={1.6} />
+                      <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
 
-                  <div className="mt-3.5 flex items-center justify-between gap-3">
-                    <div className="inline-flex items-center border border-white/[0.14]">
+                  <div className="mt-3 flex items-center justify-between gap-3">
+                    <div className="inline-flex items-center rounded-md overflow-hidden border border-[#D8E3EE]">
                       <button
                         type="button"
                         onClick={() => onUpdateQty(item.key, item.quantity - 1)}
                         aria-label="Decrease quantity"
-                        className="w-8 h-8 flex items-center justify-center text-white/75 hover:bg-white/[0.06]"
+                        className="w-7 h-7 flex items-center justify-center text-[#13417C] hover:bg-[#EDF3F8]"
                       >
                         <Minus className="w-3 h-3" />
                       </button>
-                      <span className="px-3 font-mono text-[12px] tabular-nums">
+                      <span className="px-3 text-[12px] font-bold tabular-nums">
                         {item.quantity}
                       </span>
                       <button
                         type="button"
                         onClick={() => onUpdateQty(item.key, item.quantity + 1)}
                         aria-label="Increase quantity"
-                        className="w-8 h-8 flex items-center justify-center text-white/75 hover:bg-white/[0.06]"
+                        className="w-7 h-7 flex items-center justify-center text-[#13417C] hover:bg-[#EDF3F8]"
                       >
                         <Plus className="w-3 h-3" />
                       </button>
                     </div>
 
                     <div className="text-right">
-                      <span className="font-mono text-[13.5px] text-white tabular-nums block">
+                      <span className="text-[14px] font-bold text-[#13417C] tabular-nums block">
                         ₹{Math.round(item.unitPrice * item.quantity).toLocaleString('en-IN')}
                       </span>
-                      <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-white/40">
+                      <span className="text-[11px] text-[#536882]">
                         ₹{item.unitPrice} / {item.unitLabel}
                       </span>
                     </div>
@@ -180,45 +182,44 @@ export function QuoteDrawer({
           )}
         </div>
 
-        {/* Summary & Actions */}
+        {/* Footer Totals */}
         {items.length > 0 && (
-          <div className="px-6 py-5 border-t border-white/[0.10] bg-[#07090C] space-y-4">
+          <div className="pt-5 border-t border-[#D8E3EE] space-y-4">
             <div className="space-y-1.5 text-[13px]">
-              <div className="flex justify-between text-white/65">
-                <span className="font-mono text-[10.5px] uppercase tracking-[0.14em]">
-                  Estimated Subtotal
-                </span>
-                <span className="font-mono tabular-nums text-white">
+              <div className="flex justify-between text-[#536882]">
+                <span>Subtotal</span>
+                <span className="font-semibold text-[#0B2A54] tabular-nums">
                   ₹{Math.round(subtotal).toLocaleString('en-IN')}
                 </span>
               </div>
-              <div className="flex justify-between text-white/55">
-                <span className="font-mono text-[10.5px] uppercase tracking-[0.14em]">
-                  Indicative GST (5%)
-                </span>
-                <span className="font-mono tabular-nums">
+              <div className="flex justify-between text-[#536882]">
+                <span>Indicative GST (5%)</span>
+                <span className="tabular-nums">
                   ₹{Math.round(gstEstimate).toLocaleString('en-IN')}
                 </span>
               </div>
-              <div className="flex justify-between pt-2 border-t border-white/[0.08]">
-                <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-white">
-                  Estimated Total
-                </span>
-                <span className="font-mono text-[18px] text-[#e27b47] tabular-nums font-medium">
+              <div className="flex justify-between pt-2 border-t border-[#E6EEF5] text-[15px]">
+                <span className="font-semibold text-[#0B2A54]">Estimated Total</span>
+                <strong className="font-display text-[20px] text-[#13417C] tabular-nums">
                   ₹{Math.round(grandTotal).toLocaleString('en-IN')}
-                </span>
+                </strong>
               </div>
             </div>
+
+            <p className="text-[11.5px] leading-[1.6] text-[#536882]">
+              Institutional bulk pricing, GST billing, and Chennai dispatch timing are
+              confirmed directly on WhatsApp.
+            </p>
 
             <div className="flex flex-col gap-2.5">
               <a
                 href={whatsappUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="pov-chamfer-sm w-full py-3.5 px-5 bg-[#d2551e] hover:bg-[#e27b47] text-white font-mono text-[11px] uppercase tracking-[0.16em] transition-colors flex items-center justify-center gap-2"
+                className="w-full min-h-[46px] px-5 bg-[#13417C] hover:bg-[#1A5299] text-white rounded-lg text-[13px] font-semibold transition-colors flex items-center justify-center gap-2"
               >
-                <MessageCircle className="w-4 h-4" strokeWidth={1.7} />
-                <span>Send Order List on WhatsApp</span>
+                <MessageCircle className="w-4 h-4 text-[#A4DB5D]" />
+                <span>Order on WhatsApp ↗</span>
               </a>
 
               <button
@@ -230,12 +231,11 @@ export function QuoteDrawer({
                     ).toLocaleString('en-IN')}`
                   );
                   onClose();
-                  document.getElementById('inquiry')?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className="w-full py-3 px-5 border border-white/[0.18] text-white/85 hover:border-white hover:text-white font-mono text-[10.5px] uppercase tracking-[0.16em] transition-colors flex items-center justify-center gap-2"
+                className="w-full min-h-[42px] px-5 border border-[#13417C] text-[#13417C] hover:bg-[#EDF3F8] rounded-lg text-[12.5px] font-semibold transition-colors flex items-center justify-center gap-2"
               >
-                <FileText className="w-3.5 h-3.5" strokeWidth={1.6} />
-                <span>Attach to Formal Quote Form</span>
+                <FileText className="w-3.5 h-3.5 text-[#457A16]" />
+                <span>Attach List to Inquiry Form</span>
               </button>
             </div>
           </div>
